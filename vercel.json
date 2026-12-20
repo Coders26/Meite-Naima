@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/llms.txt",
+      "destination": "https://ivoire.pro/api/v1/site/llms.txt?pk=ivp_pk_r6aVuj7PHUiDPBFTWPTGOYDdhKfxFxXlz6cxQMj7"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
+  ]
+}
