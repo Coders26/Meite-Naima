@@ -46,17 +46,33 @@ function normalizeSocials(rawSocials) {
   return [];
 }
 
-function getSocialIcon(network = '', url = '') {
+function getSocialIconSvg(network = '', url = '') {
   const key = `${network} ${url}`.toLowerCase();
-  if (key.includes('facebook') || key.includes('fb.com')) return 'facebook';
-  if (key.includes('instagram')) return 'instagram';
-  if (key.includes('linkedin')) return 'linkedin';
-  if (key.includes('twitter') || key.includes('x.com') || key === 'x') return 'twitter';
-  if (key.includes('youtube') || key.includes('youtu.be')) return 'youtube';
-  if (key.includes('tiktok')) return 'music-2';
-  if (key.includes('whatsapp') || key.includes('wa.me')) return 'message-circle';
-  if (key.includes('site') || key.includes('web') || key.includes('http')) return 'globe';
-  return 'link-2';
+  const base =
+    'class="w-4 h-4 text-champagne shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
+  if (key.includes('linkedin')) {
+    return `<svg ${base}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>`;
+  }
+  if (key.includes('facebook') || key.includes('fb.com')) {
+    return `<svg ${base}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`;
+  }
+  if (key.includes('instagram')) {
+    return `<svg ${base}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`;
+  }
+  if (key.includes('twitter') || key.includes('x.com') || key === 'x') {
+    return `<svg ${base}><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg>`;
+  }
+  if (key.includes('youtube') || key.includes('youtu.be')) {
+    return `<svg ${base}><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>`;
+  }
+  if (key.includes('tiktok')) {
+    return `<svg ${base}><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`;
+  }
+  if (key.includes('whatsapp') || key.includes('wa.me')) {
+    return `<svg ${base}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+  }
+  return `<svg ${base}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`;
 }
 
 function formatSocialLabel(network = '', url = '') {
@@ -446,11 +462,11 @@ function renderGabaritHtml(site) {
   const socialsListHtml = showSocials
     ? contact.socials
         .map((s) => {
-          const icon = getSocialIcon(s.network, s.url);
+          const iconSvg = getSocialIconSvg(s.network, s.url);
           const href = escapeHtml(s.url);
           const label = escapeHtml(formatSocialLabel(s.network, s.url));
           const titleAttr = escapeHtml(s.network || label);
-          return `<div class="flex items-center gap-3"><i data-lucide="${icon}" class="w-4 h-4 text-champagne shrink-0"></i><a href="${href}" target="_blank" rel="noopener noreferrer" title="${titleAttr}" class="hover:text-champagne transition break-all">${label}</a></div>`;
+          return `<div class="flex items-center gap-3">${iconSvg}<a href="${href}" target="_blank" rel="noopener noreferrer" title="${titleAttr}" class="hover:text-champagne transition break-all">${label}</a></div>`;
         })
         .join('\n')
     : '';
@@ -466,7 +482,7 @@ function renderGabaritHtml(site) {
       ? `<div class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-champagne shrink-0"></i><p>${escapeHtml(profile.address)}</p></div>`
       : '',
     showWhatsapp
-      ? `<div class="flex items-center gap-3"><i data-lucide="message-circle" class="w-4 h-4 text-champagne shrink-0"></i><a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" class="hover:text-champagne transition break-all">${escapeHtml(formatSocialLabel('WhatsApp', contact.whatsappLink))}</a></div>`
+      ? `<div class="flex items-center gap-3">${getSocialIconSvg('whatsapp', contact.whatsappLink)}<a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" class="hover:text-champagne transition break-all">${escapeHtml(formatSocialLabel('WhatsApp', contact.whatsappLink))}</a></div>`
       : '',
     socialsListHtml,
   ]
@@ -493,7 +509,7 @@ function renderGabaritHtml(site) {
     : '';
 
   const heroCvHtml = showCv
-    ? `<a href="${escapeHtml(profile.cvUrl)}" target="_blank" rel="noopener noreferrer" class="btn-uniform"><span>Télécharger le CV</span><i data-lucide="download" class="w-4 h-4"></i></a>`
+    ? `<a href="${escapeHtml(profile.cvUrl)}" target="_blank" rel="noopener noreferrer" class="btn-uniform"><span>Télécharger le CV</span></a>`
     : '';
 
   return `<!DOCTYPE html>
@@ -833,7 +849,6 @@ ${JSON.stringify(schemaObj, null, 4)}
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#contact" class="btn-uniform">
               <span>Contacter</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
             ${heroCvHtml}
           </div>
