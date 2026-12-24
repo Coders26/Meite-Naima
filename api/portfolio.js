@@ -46,6 +46,28 @@ function normalizeSocials(rawSocials) {
   return [];
 }
 
+function getSocialIcon(network = '', url = '') {
+  const key = `${network} ${url}`.toLowerCase();
+  if (key.includes('facebook') || key.includes('fb.com')) return 'facebook';
+  if (key.includes('instagram')) return 'instagram';
+  if (key.includes('linkedin')) return 'linkedin';
+  if (key.includes('twitter') || key.includes('x.com') || key === 'x') return 'twitter';
+  if (key.includes('youtube') || key.includes('youtu.be')) return 'youtube';
+  if (key.includes('tiktok')) return 'music-2';
+  if (key.includes('whatsapp') || key.includes('wa.me')) return 'message-circle';
+  if (key.includes('site') || key.includes('web') || key.includes('http')) return 'globe';
+  return 'link-2';
+}
+
+function formatSocialLabel(network = '', url = '') {
+  const cleanUrl = String(url || '').trim();
+  const cleanNetwork = String(network || '').trim();
+  if (cleanUrl) {
+    return cleanUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  }
+  return cleanNetwork || 'Lien';
+}
+
 async function fetchEndpoint(path, pk) {
   try {
     const res = await fetch(`${API_BASE}${path}`, {
@@ -204,9 +226,9 @@ function renderGabaritHtml(site) {
               <div class="gold-accent-bar"></div>
               ${hasText(title) ? `<h3 class="text-ivory leading-snug">${title}</h3>` : ''}
               ${hasText(desc) ? `<p class="text-ivory/80 leading-relaxed">${desc}</p>` : ''}
+              ${hasText(price) ? `<p class="text-ivory/80">${price}</p>` : ''}
             </div>
-            <div class="pt-3 border-t border-champagne/15 space-y-3">
-              ${hasText(price) ? `<p class="tracking-[0.16em] text-champagne">${price}</p>` : ''}
+            <div class="pt-3 border-t border-champagne/15">
               <a href="#contact" onclick="selectSubject(${idx})" class="service-cta-link">
                 <span>Commander</span>
                 <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
@@ -421,17 +443,16 @@ function renderGabaritHtml(site) {
     </section>`
     : '';
 
-  const socialsHtml = showSocials
-    ? `
-        <div class="flex flex-wrap items-center gap-2.5 pt-2">
-          ${contact.socials
-            .map((s) => {
-              const label = escapeHtml(s.network || 'Lien');
-              const href = escapeHtml(s.url);
-              return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="btn-uniform"><span>${label}</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>`;
-            })
-            .join('\n')}
-        </div>`
+  const socialsListHtml = showSocials
+    ? contact.socials
+        .map((s) => {
+          const icon = getSocialIcon(s.network, s.url);
+          const href = escapeHtml(s.url);
+          const label = escapeHtml(formatSocialLabel(s.network, s.url));
+          const titleAttr = escapeHtml(s.network || label);
+          return `<div class="flex items-center gap-3"><i data-lucide="${icon}" class="w-4 h-4 text-champagne shrink-0"></i><a href="${href}" target="_blank" rel="noopener noreferrer" title="${titleAttr}" class="hover:text-champagne transition break-all">${label}</a></div>`;
+        })
+        .join('\n')
     : '';
 
   const contactDetailsHtml = [
@@ -444,6 +465,10 @@ function renderGabaritHtml(site) {
     showAddress
       ? `<div class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-champagne shrink-0"></i><p>${escapeHtml(profile.address)}</p></div>`
       : '',
+    showWhatsapp
+      ? `<div class="flex items-center gap-3"><i data-lucide="message-circle" class="w-4 h-4 text-champagne shrink-0"></i><a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" class="hover:text-champagne transition break-all">${escapeHtml(formatSocialLabel('WhatsApp', contact.whatsappLink))}</a></div>`
+      : '',
+    socialsListHtml,
   ]
     .filter(Boolean)
     .join('\n');
@@ -812,7 +837,6 @@ ${JSON.stringify(schemaObj, null, 4)}
             </a>
             ${heroCvHtml}
           </div>
-          ${socialsHtml}
         </div>
 
         ${
@@ -855,7 +879,6 @@ ${JSON.stringify(schemaObj, null, 4)}
               ? `<div class="space-y-3 text-ivory/80">${contactDetailsHtml}</div>`
               : ''
           }
-          ${socialsHtml}
         </div>
 
         <div class="lg:col-span-7">
