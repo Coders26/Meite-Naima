@@ -343,23 +343,14 @@ function renderGabaritHtml(site) {
         <h2 class="text-champagne">Compétences</h2>
         <ul class="list-disc pl-5 space-y-2.5 text-ivory marker:text-champagne">
           ${skills
-            .map((skill, idx) => {
+            .map((skill) => {
               const sName =
                 typeof skill === 'string'
                   ? escapeHtml(skill)
                   : escapeHtml(skill?.name || skill?.title || '');
-              const sLevel =
-                typeof skill === 'object' && skill !== null && hasText(skill.level)
-                  ? escapeHtml(skill.level)
-                  : String(idx + 1).padStart(2, '0');
               if (!hasText(sName)) return '';
               return `
-          <li>
-            <div class="inline-flex w-[calc(100%-1.25rem)] items-center justify-between gap-4">
-              <span>${sName}</span>
-              <span class="text-champagne shrink-0">${sLevel}</span>
-            </div>
-          </li>`;
+          <li><span>${sName}</span></li>`;
             })
             .filter(Boolean)
             .join('')}
@@ -410,15 +401,11 @@ function renderGabaritHtml(site) {
               .map((cert) => {
                 const title = escapeHtml(cert?.name || cert?.title || '');
                 const issuer = escapeHtml(cert?.issuer || cert?.organization || '');
-                const date = escapeHtml(cert?.date || cert?.year || '');
                 return `
             <li>
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
-                  ${hasText(issuer) ? `<p class="text-ivory/75">${issuer}</p>` : ''}
-                </div>
-                ${hasText(date) ? `<span class="text-champagne shrink-0">${date}</span>` : ''}
+              <div>
+                ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
+                ${hasText(issuer) ? `<p class="text-ivory/75">${issuer}</p>` : ''}
               </div>
             </li>`;
               })
