@@ -186,8 +186,7 @@ function renderGabaritHtml(site) {
     <section id="services" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="max-w-2xl space-y-2">
-          <p class="uppercase tracking-[0.22em] text-champagne">02 · Services</p>
-          <h2 class="text-ivory">Services &amp; Tarifs</h2>
+          <h2 class="text-champagne">Services</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           ${services
@@ -229,7 +228,7 @@ function renderGabaritHtml(site) {
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4">
-            <h2 class="text-ivory">Réalisations</h2>
+            <h2 class="text-champagne">Réalisations</h2>
             <span id="realisation-counter" class="uppercase tracking-[0.2em] text-ivory/65">01 / ${String(projects.length).padStart(2, '0')}</span>
           </div>
         </div>
@@ -243,8 +242,7 @@ function renderGabaritHtml(site) {
     <section id="competences" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-8">
         <div class="max-w-2xl space-y-2">
-          <p class="uppercase tracking-[0.22em] text-champagne">Expertise</p>
-          <h2 class="text-ivory">Compétences</h2>
+          <h2 class="text-champagne">Compétences</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           ${skills
@@ -276,8 +274,7 @@ function renderGabaritHtml(site) {
     <section id="experiences" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="max-w-2xl space-y-2">
-          <p class="uppercase tracking-[0.22em] text-champagne">Parcours</p>
-          <h2 class="text-ivory">Expériences</h2>
+          <h2 class="text-champagne">Expériences</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           ${experiences
@@ -311,7 +308,7 @@ function renderGabaritHtml(site) {
           showEducations
             ? `
         <div class="space-y-4">
-          <p class="uppercase tracking-[0.2em] text-champagne">Formations</p>
+          <h2 class="text-champagne">Formations</h2>
           <div class="space-y-3">
             ${educations
               .map((edu) => {
@@ -336,7 +333,7 @@ function renderGabaritHtml(site) {
           showCertifications
             ? `
         <div class="space-y-4">
-          <p class="uppercase tracking-[0.2em] text-champagne">Certifications</p>
+          <h2 class="text-champagne">Certifications</h2>
           <div class="space-y-3">
             ${certifications
               .map((cert) => {
@@ -373,7 +370,7 @@ function renderGabaritHtml(site) {
     <section id="blog" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="max-w-2xl space-y-2">
-          <h2 class="text-ivory">Blog</h2>
+          <h2 class="text-champagne">Blog</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <article class="lg:col-span-8 cat-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -394,7 +391,7 @@ function renderGabaritHtml(site) {
             </div>
           </article>
           <div class="lg:col-span-4 space-y-4">
-            <p class="uppercase tracking-[0.2em] text-champagne">Articles suivants</p>
+            <h2 class="text-champagne">Articles suivants</h2>
             <div class="space-y-3">
               ${nextPosts
                 .map((post, idx) => {
@@ -549,6 +546,10 @@ ${JSON.stringify(schemaObj, null, 4)}
 
     p, span, div, a, li, label, input, select, textarea {
       font-weight: 400 !important;
+    }
+
+    label, input::placeholder, textarea::placeholder {
+      text-transform: capitalize;
     }
 
     .font-bold-force,
@@ -862,26 +863,26 @@ ${JSON.stringify(schemaObj, null, 4)}
 
         <div class="lg:col-span-7">
           <form onsubmit="submitContactForm(event)" class="cat-panel rounded-3xl p-6 sm:p-8 space-y-4">
-            <h3 class="text-ivory">Envoyer Un Message</h3>
+            <h3 class="text-ivory">Envoyer un message</h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block uppercase tracking-[0.16em] text-champagne/85 mb-1.5">Votre Nom *</label>
+                <label class="tracking-[0.16em] text-champagne/85 mb-1.5 block">Votre nom *</label>
                 <input id="contact-name" type="text" required placeholder="Nom ou organisation" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
               </div>
               <div>
-                <label class="block uppercase tracking-[0.16em] text-champagne/85 mb-1.5">Téléphone *</label>
+                <label class="tracking-[0.16em] text-champagne/85 mb-1.5 block">Téléphone *</label>
                 <input id="contact-phone-input" type="text" required placeholder="+225..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
               </div>
             </div>
 
             <div>
-              <label class="block uppercase tracking-[0.16em] text-champagne/85 mb-1.5">Email</label>
+              <label class="tracking-[0.16em] text-champagne/85 mb-1.5 block">Email</label>
               <input id="contact-email-input" type="email" placeholder="email@domaine.com" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
             </div>
 
             <div>
-              <label class="block uppercase tracking-[0.16em] text-champagne/85 mb-1.5">Message *</label>
+              <label class="tracking-[0.16em] text-champagne/85 mb-1.5 block">Message *</label>
               <textarea id="contact-message" rows="4" required placeholder="Précisez votre demande..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none"></textarea>
             </div>
 
