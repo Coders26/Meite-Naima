@@ -339,9 +339,9 @@ function renderGabaritHtml(site) {
   const skillsHtml = showSkills
     ? `
     <section id="competences" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
-      <div class="max-w-6xl mx-auto space-y-8">
+      <div class="max-w-6xl mx-auto space-y-6">
         <h2 class="text-champagne">Compétences</h2>
-        <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
+        <ul class="list-disc pl-5 space-y-2.5 text-ivory marker:text-champagne">
           ${skills
             .map((skill, idx) => {
               const sName =
@@ -354,12 +354,11 @@ function renderGabaritHtml(site) {
                   : String(idx + 1).padStart(2, '0');
               if (!hasText(sName)) return '';
               return `
-          <li class="py-4 flex items-center justify-between gap-4">
-            <span class="flex items-center gap-3.5 text-ivory">
-              <span class="w-2.5 h-2.5 rounded-full gold-metallic-surface shrink-0"></span>
+          <li>
+            <div class="inline-flex w-[calc(100%-1.25rem)] items-center justify-between gap-4">
               <span>${sName}</span>
-            </span>
-            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-champagne/35 text-champagne shrink-0">${sLevel}</span>
+              <span class="text-champagne shrink-0">${sLevel}</span>
+            </div>
           </li>`;
             })
             .filter(Boolean)
@@ -377,24 +376,23 @@ function renderGabaritHtml(site) {
         ${
           showEducations
             ? `
-        <div class="space-y-5">
+        <div class="space-y-4">
           <h2 class="text-champagne">Formations</h2>
-          <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
+          <ul class="list-disc pl-5 space-y-3 text-ivory marker:text-champagne">
             ${educations
               .map((edu) => {
                 const title = escapeHtml(edu?.degree || edu?.title || edu?.name || '');
                 const school = escapeHtml(edu?.school || edu?.institution || '');
                 const period = escapeHtml(edu?.period || edu?.year || '');
                 return `
-            <li class="py-4 flex items-start justify-between gap-4">
-              <div class="flex items-start gap-3.5">
-                <span class="mt-1.5 w-2.5 h-2.5 rounded-full border border-champagne/60 bg-champagne/20 shrink-0"></span>
-                <div class="space-y-0.5">
+            <li>
+              <div class="flex items-start justify-between gap-4">
+                <div>
                   ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
                   ${hasText(school) ? `<p class="text-ivory/75">${school}</p>` : ''}
                 </div>
+                ${hasText(period) ? `<span class="text-champagne shrink-0">${period}</span>` : ''}
               </div>
-              ${hasText(period) ? `<span class="text-champagne shrink-0">${period}</span>` : ''}
             </li>`;
               })
               .join('')}
@@ -405,24 +403,23 @@ function renderGabaritHtml(site) {
         ${
           showCertifications
             ? `
-        <div class="space-y-5">
+        <div class="space-y-4">
           <h2 class="text-champagne">Certifications</h2>
-          <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
+          <ul class="list-disc pl-5 space-y-3 text-ivory marker:text-champagne">
             ${certifications
               .map((cert) => {
                 const title = escapeHtml(cert?.name || cert?.title || '');
                 const issuer = escapeHtml(cert?.issuer || cert?.organization || '');
                 const date = escapeHtml(cert?.date || cert?.year || '');
                 return `
-            <li class="py-4 flex items-start justify-between gap-4">
-              <div class="flex items-start gap-3.5">
-                <span class="mt-1.5 w-2.5 h-2.5 rounded-full gold-metallic-surface shrink-0"></span>
-                <div class="space-y-0.5">
+            <li>
+              <div class="flex items-start justify-between gap-4">
+                <div>
                   ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
                   ${hasText(issuer) ? `<p class="text-ivory/75">${issuer}</p>` : ''}
                 </div>
+                ${hasText(date) ? `<span class="text-champagne shrink-0">${date}</span>` : ''}
               </div>
-              ${hasText(date) ? `<span class="text-champagne shrink-0">${date}</span>` : ''}
             </li>`;
               })
               .join('')}
