@@ -167,29 +167,16 @@ function renderGabaritHtml(site) {
     </section>`
     : '';
 
+  const projectsJson = JSON.stringify(projects || []).replace(/</g, '\\u003c');
+
   const projectsHtml = showProjects
     ? `
     <section id="realisations" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="flex items-center justify-between gap-4">
-          <p class="uppercase tracking-[0.22em] text-champagne">03 · Réalisations</p>
           <span id="realisation-counter" class="uppercase tracking-[0.2em] text-ivory/65">01 / ${String(projects.length).padStart(2, '0')}</span>
         </div>
-        <div id="realisations-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          ${projects
-            .map((proj) => {
-              const pTitle = escapeHtml(proj.title || proj.name || '');
-              const pDesc = escapeHtml(proj.description || '');
-              const pImg = escapeHtml(proj.cover_url || proj.image_url || '');
-              return `
-          <div class="lg:col-span-6 cat-panel rounded-3xl p-6 space-y-4">
-            ${hasText(pImg) ? `<div class="aspect-[4/3] rounded-2xl overflow-hidden border border-champagne/25 bg-velvet"><img src="${pImg}" alt="${pTitle}" class="w-full h-full object-cover"></div>` : ''}
-            ${hasText(pTitle) ? `<h3 class="text-ivory">${pTitle}</h3>` : ''}
-            ${hasText(pDesc) ? `<p class="text-ivory/80 leading-relaxed">${pDesc}</p>` : ''}
-          </div>`;
-            })
-            .join('')}
-        </div>
+        <div id="realisations-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"></div>
       </div>
     </section>`
     : '';
@@ -563,6 +550,24 @@ ${JSON.stringify(schemaObj, null, 4)}
       border-radius: 9999px;
       background: linear-gradient(90deg, #B5863C 0%, #E6C484 55%, #FFF3C4 100%);
     }
+
+    .slider-card-primary {
+      background: linear-gradient(160deg, rgba(84, 46, 31, 0.88), rgba(36, 18, 12, 0.96));
+      border: 1px solid rgba(230, 196, 132, 0.45);
+      box-shadow: 0 26px 55px -18px rgba(20, 9, 5, 0.82);
+    }
+
+    .slider-card-secondary {
+      background: linear-gradient(160deg, rgba(84, 46, 31, 0.72), rgba(36, 18, 12, 0.90));
+      border: 1px solid rgba(230, 196, 132, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .slider-card-secondary:hover {
+      transform: translateY(-3px);
+      border-color: rgba(230, 196, 132, 0.75);
+      background: linear-gradient(160deg, rgba(84, 46, 31, 0.90), rgba(36, 18, 12, 0.95));
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-champagne selection:text-espresso">
@@ -698,6 +703,101 @@ ${JSON.stringify(schemaObj, null, 4)}
   <script>
     lucide.createIcons();
     document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    const PROJECTS_DATA = ${projectsJson};
+    let activeRealisationIndex = 0;
+
+    function escapeClientHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function nextRealisationCard() {
+      if (!Array.isArray(PROJECTS_DATA) || PROJECTS_DATA.length <= 1) return;
+      activeRealisationIndex = (activeRealisationIndex + 1) % PROJECTS_DATA.length;
+      renderRealisations();
+    }
+
+    function renderRealisations() {
+      const stage = document.getElementById('realisations-stage');
+      const counter = document.getElementById('realisation-counter');
+      if (!stage || !Array.isArray(PROJECTS_DATA) || PROJECTS_DATA.length === 0) return;
+
+      const total = PROJECTS_DATA.length;
+      const lead = PROJECTS_DATA[activeRealisationIndex] || PROJECTS_DATA[0];
+      const next = total > 1 ? PROJECTS_DATA[(activeRealisationIndex + 1) % total] : null;
+
+      if (counter) {
+        counter.textContent = \`\${String(activeRealisationIndex + 1).padStart(2, '0')} / \${String(total).padStart(2, '0')}\`;
+      }
+
+      const leadTitle = escapeClientHtml(lead.title || lead.name || '');
+      const leadDesc = escapeClientHtml(lead.description || '');
+      const leadImg = escapeClientHtml(lead.cover_url || lead.image_url || '');
+
+      const nextTitle = next ? escapeClientHtml(next.title || next.name || '') : '';
+      const nextImg = next ? escapeClientHtml(next.cover_url || next.image_url || '') : '';
+
+      stage.innerHTML = \`
+        <div class="lg:col-span-5 space-y-4">
+          \${leadTitle ? \`<h3 class="text-ivory">\${leadTitle}</h3>\` : ''}
+          \${leadDesc ? \`<p class="text-ivory/85 leading-relaxed">\${leadDesc}</p>\` : ''}
+          \${
+            total > 1
+              ? \`<div class="pt-2">
+                  <button type="button" onclick="nextRealisationCard()" class="btn-uniform">
+                    <span>Voir la suite</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                </div>\`
+              : ''
+          }
+        </div>
+
+        <div class="lg:col-span-7 \${next ? 'grid grid-cols-12 gap-5 items-center' : ''}">
+          <div class="\${next ? 'col-span-7' : ''} slider-card-primary rounded-3xl p-6 h-[360px] sm:h-[390px] flex flex-col justify-between overflow-hidden">
+            \${
+              leadImg
+                ? \`<div class="aspect-[4/3] rounded-2xl overflow-hidden border border-champagne/25 bg-velvet"><img src="\${leadImg}" alt="\${leadTitle}" class="w-full h-full object-cover"></div>\`
+                : ''
+            }
+            <div class="space-y-2 pt-3">
+              \${leadTitle ? \`<h3 class="text-ivory truncate">\${leadTitle}</h3>\` : ''}
+              \${leadDesc ? \`<p class="text-ivory/75 line-clamp-2">\${leadDesc}</p>\` : ''}
+            </div>
+          </div>
+
+          \${
+            next
+              ? \`<div
+                  onclick="nextRealisationCard()"
+                  role="button"
+                  tabindex="0"
+                  title="Cliquer pour afficher la réalisation suivante"
+                  class="col-span-5 slider-card-secondary rounded-3xl p-4 h-[285px] sm:h-[310px] flex flex-col justify-between overflow-hidden cursor-pointer"
+                >
+                  \${
+                    nextImg
+                      ? \`<div class="aspect-[4/3] rounded-2xl overflow-hidden border border-champagne/25 bg-velvet"><img src="\${nextImg}" alt="\${nextTitle}" class="w-full h-full object-cover"></div>\`
+                      : ''
+                  }
+                  <div class="space-y-1 pt-2">
+                    \${nextTitle ? \`<h3 class="text-ivory truncate">\${nextTitle}</h3>\` : ''}
+                  </div>
+                </div>\`
+              : ''
+          }
+        </div>
+      \`;
+
+      lucide.createIcons();
+    }
+
+    renderRealisations();
 
     const root = document.documentElement;
     let targetX = window.innerWidth * 0.5;
