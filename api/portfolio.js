@@ -174,7 +174,10 @@ function renderGabaritHtml(site) {
     <section id="realisations" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="flex items-center justify-between gap-4">
-          <span id="realisation-counter" class="uppercase tracking-[0.2em] text-ivory/65">01 / ${String(projects.length).padStart(2, '0')}</span>
+          <div class="flex items-center gap-4">
+            <h2 class="text-ivory">Réalisations</h2>
+            <span id="realisation-counter" class="uppercase tracking-[0.2em] text-ivory/65">01 / ${String(projects.length).padStart(2, '0')}</span>
+          </div>
         </div>
         <div id="realisations-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"></div>
       </div>
