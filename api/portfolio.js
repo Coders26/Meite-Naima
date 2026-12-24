@@ -219,6 +219,66 @@ function renderGabaritHtml(site) {
     schemaObj.sameAs = contact.socials.map((s) => s.url);
   }
 
+  const sculptureThemes = [
+    { outer: 'circle-sculpture-ribbed', inner: 'circle-sculpture-copper', badge: 'circle-sculpture-champagne', accentText: 'text-champagne' },
+    { outer: 'circle-sculpture-champagne', inner: 'circle-sculpture-ribbed', badge: 'circle-sculpture-copper', accentText: 'text-ivory' },
+    { outer: 'circle-sculpture-copper', inner: 'circle-sculpture-champagne', badge: 'circle-sculpture-ribbed', accentText: 'text-champagne' },
+  ];
+
+  const experiencesHtml = showExperiences
+    ? `
+    <section id="experiences" class="py-20 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
+      <div class="max-w-6xl mx-auto space-y-16 sm:space-y-24">
+        <div class="max-w-2xl space-y-2">
+          <h2 class="text-champagne">Expériences &amp; Savoir-Faire</h2>
+        </div>
+        ${experiences
+          .map((exp, idx) => {
+            const role = escapeHtml(exp?.job_title || exp?.title || exp?.role || '');
+            const company = escapeHtml(exp?.company || exp?.organization || '');
+            const period = escapeHtml(exp?.period || exp?.dates || '');
+            const desc = escapeHtml(exp?.description || '');
+            const isEven = idx % 2 === 1;
+            const theme = sculptureThemes[idx % sculptureThemes.length];
+            const indexLabel = String(idx + 1).padStart(2, '0');
+            const eyebrow = [company, period].filter(hasText).join(' · ');
+            const centerMain = hasText(company) ? company : (hasText(role) ? role : `Étape ${indexLabel}`);
+            const centerSub = hasText(period) ? period : `Axe ${indexLabel}`;
+            const badgeText = hasText(role) ? role.split(' ').slice(0, 2).join(' ') : `Exp. ${indexLabel}`;
+
+            return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6 ${isEven ? 'order-1 lg:order-2' : ''} space-y-3">
+            ${hasText(eyebrow) ? `<p class="uppercase tracking-[0.2em] text-champagne">${eyebrow}</p>` : ''}
+            ${hasText(role) ? `<h3 class="text-ivory leading-snug">${role}</h3>` : ''}
+            ${hasText(desc) ? `<p class="text-ivory/80 leading-relaxed">${desc}</p>` : ''}
+          </div>
+
+          <div class="lg:col-span-6 ${isEven ? 'order-2 lg:order-1' : ''} flex justify-center">
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center select-none" aria-hidden="true">
+              <span class="absolute ${isEven ? 'right-7' : 'left-7'} top-4 bottom-4 w-[1.5px] bg-gradient-to-b from-champagne/80 via-chromeGlow to-transparent"></span>
+              <span class="absolute ${isEven ? 'right-[22px]' : 'left-[22px]'} bottom-10 w-3.5 h-3.5 rounded-full gold-metallic-surface shadow"></span>
+              <span class="absolute ${isEven ? 'left-8' : 'right-8'} top-6 w-12 h-12 rounded-full border border-champagne/40 bg-espressoLight/60"></span>
+
+              <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full ${theme.outer} border border-champagne/45 shadow-2xl flex items-center justify-center">
+                <div class="w-36 h-36 sm:w-40 sm:h-40 rounded-full ${theme.inner} border border-champagne/55 flex flex-col items-center justify-center text-center px-4">
+                  <span class="text-ivory leading-tight line-clamp-2">${centerMain}</span>
+                  <span class="text-champagne mt-1 line-clamp-1">${centerSub}</span>
+                </div>
+              </div>
+
+              <div class="absolute bottom-3 ${isEven ? 'left-5' : 'right-5'} w-24 h-24 rounded-full ${theme.badge} border border-champagne/60 flex items-center justify-center text-center p-2 shadow-xl">
+                <span class="${theme.accentText} leading-tight line-clamp-2">${badgeText}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+          })
+          .join('')}
+      </div>
+    </section>`
+    : '';
+
   const servicesHtml = showServices
     ? `
     <section id="services" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
@@ -302,36 +362,6 @@ function renderGabaritHtml(site) {
           </div>`;
             })
             .filter(Boolean)
-            .join('')}
-        </div>
-      </div>
-    </section>`
-    : '';
-
-  const experiencesHtml = showExperiences
-    ? `
-    <section id="experiences" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
-      <div class="max-w-6xl mx-auto space-y-10">
-        <div class="max-w-2xl space-y-2">
-          <h2 class="text-champagne">Expériences</h2>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          ${experiences
-            .map((exp) => {
-              const role = escapeHtml(exp?.job_title || exp?.title || exp?.role || '');
-              const company = escapeHtml(exp?.company || exp?.organization || '');
-              const period = escapeHtml(exp?.period || exp?.dates || '');
-              const desc = escapeHtml(exp?.description || '');
-              return `
-          <article class="cat-panel rounded-3xl p-6 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              ${hasText(company) ? `<p class="uppercase tracking-[0.16em] text-champagne">${company}</p>` : ''}
-              ${hasText(period) ? `<span class="text-ivory/65">${period}</span>` : ''}
-            </div>
-            ${hasText(role) ? `<h3 class="text-ivory leading-snug">${role}</h3>` : ''}
-            ${hasText(desc) ? `<p class="text-ivory/80 leading-relaxed">${desc}</p>` : ''}
-          </article>`;
-            })
             .join('')}
         </div>
       </div>
@@ -490,10 +520,10 @@ function renderGabaritHtml(site) {
     .join('\n');
 
   const navLinksHtml = [
+    showExperiences ? `<a href="#experiences" class="hover:text-champagne transition">Expériences</a>` : '',
     showServices ? `<a href="#services" class="hover:text-champagne transition">Services</a>` : '',
     showProjects ? `<a href="#realisations" class="hover:text-champagne transition">Réalisations</a>` : '',
     showSkills ? `<a href="#competences" class="hover:text-champagne transition">Compétences</a>` : '',
-    showExperiences ? `<a href="#experiences" class="hover:text-champagne transition">Expériences</a>` : '',
     showPosts ? `<a href="#blog" class="hover:text-champagne transition">Blog</a>` : '',
     `<a href="#contact" class="hover:text-champagne transition">Contact</a>`,
   ]
@@ -792,6 +822,37 @@ ${JSON.stringify(schemaObj, null, 4)}
       background: linear-gradient(90deg, #B5863C 0%, #E6C484 55%, #FFF3C4 100%);
     }
 
+    .gold-metallic-surface {
+      background: linear-gradient(
+        135deg,
+        #A67A38 0%,
+        #E6C484 32%,
+        #FFF4CC 52%,
+        #C87544 78%,
+        #8E5E27 100%
+      );
+    }
+
+    .circle-sculpture-ribbed {
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(230, 196, 132, 0.15) 0px,
+          rgba(230, 196, 132, 0.15) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        linear-gradient(155deg, rgba(110, 35, 29, 0.86), rgba(76, 41, 28, 0.94));
+    }
+
+    .circle-sculpture-copper {
+      background: linear-gradient(145deg, rgba(200, 117, 68, 0.45), rgba(76, 41, 28, 0.90));
+    }
+
+    .circle-sculpture-champagne {
+      background: linear-gradient(145deg, rgba(230, 196, 132, 0.26), rgba(52, 27, 18, 0.90));
+    }
+
     .slider-card-primary {
       background: linear-gradient(160deg, rgba(84, 46, 31, 0.88), rgba(36, 18, 12, 0.96));
       border: 1px solid rgba(230, 196, 132, 0.45);
@@ -877,10 +938,10 @@ ${JSON.stringify(schemaObj, null, 4)}
       </div>
     </section>
 
+    ${experiencesHtml}
     ${servicesHtml}
     ${projectsHtml}
     ${skillsHtml}
-    ${experiencesHtml}
     ${educationsCertsHtml}
     ${blogHtml}
 
