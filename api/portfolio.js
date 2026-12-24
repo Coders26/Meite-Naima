@@ -46,6 +46,15 @@ function normalizeSocials(rawSocials) {
   return [];
 }
 
+function formatPriceFcfa(srv) {
+  if (hasText(srv?.price_display)) return srv.price_display.trim();
+  if (srv?.price !== undefined && srv?.price !== null && String(srv.price).trim() !== '') {
+    const raw = String(srv.price).trim();
+    return /fcfa/i.test(raw) ? raw : `${raw} FCFA`;
+  }
+  return '';
+}
+
 async function fetchEndpoint(path, pk) {
   try {
     const res = await fetch(`${API_BASE}${path}`, {
@@ -90,7 +99,7 @@ async function loadIvoireSiteData(pk) {
   const fullName = hasText(rawProfile.full_name) ? rawProfile.full_name.trim() : 'Naima MÉITÉ';
   const headline = hasText(rawProfile.headline)
     ? rawProfile.headline.trim()
-    : 'CEO Signal’Etik';
+    : 'Prothésiste dentaire / PDG de Signal’Etik';
   const bio = hasText(rawProfile.bio)
     ? rawProfile.bio.trim()
     : 'Parce qu’une bonne commutation est essentielle au bon fonctionnement de tout système, SIGNAL’ETIK vous propose différents outils pour facilite la diffusion de vos informations avec un Support de Communication en aluminium tel que la carte de visite NFC, plaque de porte, chevalet, kakémono, tableau d’affichage, totem et caisson lumineux, etc…. Gadgets tel que le flocage de t-shirt, de casquette, sac cabas, stylos, pins, clé USB, mug. Nous proposons également des agendas personnalisés, calendriers, semainiers, tapis de souris et bien d’autre chose SIGNAL’ETIK dispense également de la Fourniture de bureau, rame de papier, stylo, crayon, trombone, etc. Enfin nous intervenons également dans Evènementiel avec l’organisation de manifestation, de projet artistique, culturel, salon d’exposition.';
@@ -128,6 +137,72 @@ async function loadIvoireSiteData(pk) {
     educations,
     certifications,
   };
+}
+
+function renderLlmsTxt(site) {
+  const { profile, contact, services, projects, experiences, educations, certifications, posts } = site;
+  const lines = [
+    `# ${profile.fullName}`,
+    `> ${profile.headline}`,
+    '',
+    profile.bio,
+    '',
+    `- URL: ${profile.pageUrl}`,
+    ...(hasText(profile.address) ? [`- Localisation: ${profile.address}`] : []),
+    ...(hasText(contact.email) ? [`- Email: ${contact.email}`] : []),
+    ...(hasText(contact.phone) ? [`- Téléphone: ${contact.phone}`] : []),
+    ...(hasText(contact.whatsappLink) ? [`- WhatsApp: ${contact.whatsappLink}`] : []),
+  ];
+
+  if (isNonEmptyArray(services)) {
+    lines.push('', '## Services & Tarifs');
+    for (const s of services) {
+      const name = s?.name || s?.title || 'Service';
+      const price = formatPriceFcfa(s);
+      const desc = s?.description ? ` — ${s.description}` : '';
+      lines.push(`- ${name}${price ? ` (${price})` : ''}${desc}`);
+    }
+  }
+
+  if (isNonEmptyArray(projects)) {
+    lines.push('', '## Réalisations');
+    for (const p of projects) {
+      lines.push(`- ${p?.title || p?.name || 'Projet'}${p?.description ? ` — ${p.description}` : ''}`);
+    }
+  }
+
+  if (isNonEmptyArray(experiences)) {
+    lines.push('', '## Savoir-Faire');
+    for (const exp of experiences) {
+      const role = exp?.job_title || exp?.title || exp?.role || 'Expérience';
+      const company = exp?.company || exp?.organization || '';
+      const period = exp?.period || exp?.dates || '';
+      lines.push(`- ${role}${company ? ` @ ${company}` : ''}${period ? ` (${period})` : ''}`);
+    }
+  }
+
+  if (isNonEmptyArray(educations)) {
+    lines.push('', '## Formations');
+    for (const edu of educations) {
+      lines.push(`- ${edu?.degree || edu?.title || edu?.name || 'Formation'}${edu?.school || edu?.institution ? ` — ${edu.school || edu.institution}` : ''}`);
+    }
+  }
+
+  if (isNonEmptyArray(certifications)) {
+    lines.push('', '## Certifications');
+    for (const c of certifications) {
+      lines.push(`- ${c?.name || c?.title || 'Certification'}${c?.issuer || c?.organization ? ` — ${c.issuer || c.organization}` : ''}`);
+    }
+  }
+
+  if (isNonEmptyArray(posts)) {
+    lines.push('', '## Blog');
+    for (const post of posts) {
+      lines.push(`- ${post?.title || 'Article'}${post?.url ? `: ${post.url}` : ''}`);
+    }
+  }
+
+  return lines.join('\n');
 }
 
 function renderGabaritHtml(site) {
@@ -185,28 +260,22 @@ function renderGabaritHtml(site) {
     ? `
     <section id="services" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
-        <div class="max-w-2xl">
-          <h2 class="text-champagne">Services &amp; Tarifs</h2>
-        </div>
+        <h2 class="text-champagne">Services &amp; Tarifs</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           ${services
             .map((srv, idx) => {
               const title = escapeHtml(srv.name || srv.title || '');
               const desc = escapeHtml(srv.description || '');
-              const price = hasText(srv.price_display)
-                ? escapeHtml(srv.price_display)
-                : srv.price !== undefined && srv.price !== null && String(srv.price).trim() !== ''
-                ? `${escapeHtml(String(srv.price))} FCFA`
-                : '';
+              const price = escapeHtml(formatPriceFcfa(srv));
               return `
           <div class="model-service-card rounded-3xl p-7 flex flex-col justify-between space-y-6">
             <div class="space-y-3.5">
               <div class="gold-accent-bar"></div>
               ${hasText(title) ? `<h3 class="text-champagne leading-snug">${title}</h3>` : ''}
               ${hasText(desc) ? `<p class="text-champagne/85 leading-relaxed">${desc}</p>` : ''}
+              ${hasText(price) ? `<p class="text-champagne font-medium pt-1">${price}</p>` : ''}
             </div>
-            <div class="pt-3 border-t border-champagne/15 space-y-3">
-              ${hasText(price) ? `<p class="text-champagne font-medium">${price}</p>` : ''}
+            <div class="pt-3 border-t border-champagne/15">
               <a href="#contact" onclick="selectSubject(${idx})" class="service-cta-link">
                 <span>Commander</span>
                 <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
@@ -229,7 +298,7 @@ function renderGabaritHtml(site) {
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <h2 class="text-champagne">Réalisations</h2>
-            <span id="realisation-counter" class="text-champagne/75">01 / ${String(projects.length).padStart(2, '0')}</span>
+            <span id="realisation-counter" class="tracking-[0.2em] text-champagne/75">01 / ${String(projects.length).padStart(2, '0')}</span>
           </div>
         </div>
         <div id="realisations-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"></div>
@@ -237,13 +306,11 @@ function renderGabaritHtml(site) {
     </section>`
     : '';
 
-  const savoirFaireHtml = showExperiences
+  const experiencesHtml = showExperiences
     ? `
     <section id="savoir-faire" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
-        <div class="max-w-2xl">
-          <h2 class="text-champagne">Savoir-Faire</h2>
-        </div>
+        <h2 class="text-champagne">Savoir-Faire</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           ${experiences
             .map((exp) => {
@@ -254,7 +321,7 @@ function renderGabaritHtml(site) {
               return `
           <article class="cat-panel rounded-3xl p-6 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              ${hasText(company) ? `<p class="text-champagne">${company}</p>` : ''}
+              ${hasText(company) ? `<p class="tracking-[0.14em] text-champagne">${company}</p>` : ''}
               ${hasText(period) ? `<span class="text-champagne/75">${period}</span>` : ''}
             </div>
             ${hasText(role) ? `<h3 class="text-champagne leading-snug">${role}</h3>` : ''}
@@ -271,9 +338,7 @@ function renderGabaritHtml(site) {
     ? `
     <section id="competences" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-8">
-        <div class="max-w-2xl">
-          <h2 class="text-champagne">Compétences</h2>
-        </div>
+        <h2 class="text-champagne">Compétences</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           ${skills
             .map((skill, idx) => {
@@ -288,8 +353,8 @@ function renderGabaritHtml(site) {
               if (!hasText(sName)) return '';
               return `
           <div class="rounded-2xl border border-champagne/20 bg-velvet/70 px-4 py-3 flex items-center justify-between gap-3">
-            <span class="text-champagne">${sName}</span>
-            <span class="text-champagne/75 shrink-0">${sLevel}</span>
+            <span class="text-champagne/90">${sName}</span>
+            <span class="text-champagne shrink-0">${sLevel}</span>
           </div>`;
             })
             .filter(Boolean)
@@ -299,64 +364,57 @@ function renderGabaritHtml(site) {
     </section>`
     : '';
 
-  const educationsCertsHtml =
-    showEducations || showCertifications
-      ? `
-    <section id="parcours-complementaire" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
-        ${
-          showEducations
-            ? `
-        <div class="space-y-4">
-          <h2 class="text-champagne">Formations</h2>
-          <div class="space-y-3">
-            ${educations
-              .map((edu) => {
-                const title = escapeHtml(edu?.degree || edu?.title || edu?.name || '');
-                const school = escapeHtml(edu?.school || edu?.institution || '');
-                const period = escapeHtml(edu?.period || edu?.year || '');
-                return `
-            <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                ${hasText(title) ? `<h3 class="text-champagne">${title}</h3>` : ''}
-                ${hasText(period) ? `<span class="text-champagne/75 shrink-0">${period}</span>` : ''}
-              </div>
-              ${hasText(school) ? `<p class="text-champagne/80">${school}</p>` : ''}
-            </div>`;
-              })
-              .join('')}
-          </div>
-        </div>`
-            : ''
-        }
-        ${
-          showCertifications
-            ? `
-        <div class="space-y-4">
-          <h2 class="text-champagne">Certifications</h2>
-          <div class="space-y-3">
-            ${certifications
-              .map((cert) => {
-                const title = escapeHtml(cert?.name || cert?.title || '');
-                const issuer = escapeHtml(cert?.issuer || cert?.organization || '');
-                const date = escapeHtml(cert?.date || cert?.year || '');
-                return `
-            <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                ${hasText(title) ? `<h3 class="text-champagne">${title}</h3>` : ''}
-                ${hasText(date) ? `<span class="text-champagne/75 shrink-0">${date}</span>` : ''}
-              </div>
-              ${hasText(issuer) ? `<p class="text-champagne/80">${issuer}</p>` : ''}
-            </div>`;
-              })
-              .join('')}
-          </div>
-        </div>`
-            : ''
-        }
+  const educationsHtml = showEducations
+    ? `
+    <section id="formations" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <h2 class="text-champagne">Formations</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${educations
+            .map((edu) => {
+              const title = escapeHtml(edu?.degree || edu?.title || edu?.name || '');
+              const school = escapeHtml(edu?.school || edu?.institution || '');
+              const period = escapeHtml(edu?.period || edu?.year || '');
+              return `
+          <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              ${hasText(title) ? `<h3 class="text-champagne">${title}</h3>` : ''}
+              ${hasText(period) ? `<span class="text-champagne/80 shrink-0">${period}</span>` : ''}
+            </div>
+            ${hasText(school) ? `<p class="text-champagne/80">${school}</p>` : ''}
+          </div>`;
+            })
+            .join('')}
+        </div>
       </div>
     </section>`
-      : '';
+    : '';
+
+  const certificationsHtml = showCertifications
+    ? `
+    <section id="certifications" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
+      <div class="max-w-6xl mx-auto space-y-6">
+        <h2 class="text-champagne">Certifications</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${certifications
+            .map((cert) => {
+              const title = escapeHtml(cert?.name || cert?.title || '');
+              const issuer = escapeHtml(cert?.issuer || cert?.organization || '');
+              const date = escapeHtml(cert?.date || cert?.year || '');
+              return `
+          <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              ${hasText(title) ? `<h3 class="text-champagne">${title}</h3>` : ''}
+              ${hasText(date) ? `<span class="text-champagne/80 shrink-0">${date}</span>` : ''}
+            </div>
+            ${hasText(issuer) ? `<p class="text-champagne/80">${issuer}</p>` : ''}
+          </div>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    </section>`
+    : '';
 
   const leadPost = posts[0] || {};
   const leadTitle = escapeHtml(leadPost.title || '');
@@ -369,9 +427,7 @@ function renderGabaritHtml(site) {
     ? `
     <section id="blog" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
-        <div class="max-w-2xl">
-          <h2 class="text-champagne">Blog</h2>
-        </div>
+        <h2 class="text-champagne">Blog</h2>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <article class="lg:col-span-8 cat-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             ${
@@ -389,6 +445,9 @@ function renderGabaritHtml(site) {
               </div>
             </div>
           </article>
+          ${
+            isNonEmptyArray(nextPosts)
+              ? `
           <div class="lg:col-span-4 space-y-4">
             <h3 class="text-champagne">Articles suivants</h3>
             <div class="space-y-3">
@@ -407,13 +466,15 @@ function renderGabaritHtml(site) {
                 }
                 <div class="min-w-0 space-y-1">
                   ${hasText(bTitle) ? `<h3 class="text-champagne leading-snug truncate">${bTitle}</h3>` : ''}
-                  ${hasText(bDate) ? `<p class="text-champagne/70 truncate">${bDate}</p>` : ''}
+                  ${hasText(bDate) ? `<p class="text-champagne/75 truncate">${bDate}</p>` : ''}
                 </div>
               </a>`;
                 })
                 .join('')}
             </div>
-          </div>
+          </div>`
+              : ''
+          }
         </div>
       </div>
     </section>`
@@ -421,7 +482,7 @@ function renderGabaritHtml(site) {
 
   const contactSocialsHtml = showSocials
     ? `
-        <div class="flex flex-wrap items-center gap-4 pt-2">
+        <div class="flex flex-wrap items-center gap-3 pt-2">
           ${contact.socials
             .map((s) => {
               const label = escapeHtml(s.network || 'Lien');
@@ -434,10 +495,10 @@ function renderGabaritHtml(site) {
 
   const contactDetailsHtml = [
     showEmail
-      ? `<div class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-champagne shrink-0"></i><a href="mailto:${escapeHtml(contact.email)}" class="hover:text-champagne transition">${escapeHtml(contact.email)}</a></div>`
+      ? `<div class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-champagne shrink-0"></i><a href="mailto:${escapeHtml(contact.email)}" class="hover:text-champagneDeep transition">${escapeHtml(contact.email)}</a></div>`
       : '',
     showPhone
-      ? `<div class="flex items-center gap-3"><i data-lucide="phone" class="w-4 h-4 text-champagne shrink-0"></i><a href="tel:${escapeHtml(contact.phone)}" class="hover:text-champagne transition">${escapeHtml(contact.phone)}</a></div>`
+      ? `<div class="flex items-center gap-3"><i data-lucide="phone" class="w-4 h-4 text-champagne shrink-0"></i><a href="tel:${escapeHtml(contact.phone)}" class="hover:text-champagneDeep transition">${escapeHtml(contact.phone)}</a></div>`
       : '',
     showAddress
       ? `<div class="flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4 text-champagne shrink-0"></i><p>${escapeHtml(profile.address)}</p></div>`
@@ -451,6 +512,8 @@ function renderGabaritHtml(site) {
     showProjects ? `<a href="#realisations" class="hover:text-champagne transition">Réalisations</a>` : '',
     showExperiences ? `<a href="#savoir-faire" class="hover:text-champagne transition">Savoir-Faire</a>` : '',
     showSkills ? `<a href="#competences" class="hover:text-champagne transition">Compétences</a>` : '',
+    showEducations ? `<a href="#formations" class="hover:text-champagne transition">Formations</a>` : '',
+    showCertifications ? `<a href="#certifications" class="hover:text-champagne transition">Certifications</a>` : '',
     showPosts ? `<a href="#blog" class="hover:text-champagne transition">Blog</a>` : '',
     `<a href="#contact" class="hover:text-champagne transition">Contact</a>`,
   ]
@@ -458,11 +521,11 @@ function renderGabaritHtml(site) {
     .join('\n');
 
   const headerWhatsappHtml = showWhatsapp
-    ? `<a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" class="btn-uniform">Whatsapp</a>`
+    ? `<a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" class="btn-uniform">WhatsApp</a>`
     : '';
 
   const floatingWhatsappHtml = showWhatsapp
-    ? `<a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="fixed bottom-6 right-6 z-40 btn-contact-pill shadow-2xl"><span>WhatsApp</span><i data-lucide="wifi" class="w-4 h-4 rotate-90"></i></a>`
+    ? `<a href="${escapeHtml(contact.whatsappLink)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="fixed bottom-6 right-6 z-40 btn-uniform shadow-2xl"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span></a>`
     : '';
 
   const heroCvHtml = showCv
@@ -498,7 +561,7 @@ ${JSON.stringify(schemaObj, null, 4)}
             champagneDeep: '#C59D56',
             obsidian: '#24120C',
             chromeGlow: '#E29563',
-            ivory: '#F8EFE8',
+            ivory: '#E6C484',
             copper: '#C87544',
             copperGlow: '#E29563',
             burgundy: '#6E231D',
@@ -534,7 +597,7 @@ ${JSON.stringify(schemaObj, null, 4)}
       font-style: normal !important;
       line-height: 1.6;
       background-color: #341B12;
-      color: #F8EFE8;
+      color: #E6C484;
       overflow-x: hidden;
     }
 
@@ -566,33 +629,6 @@ ${JSON.stringify(schemaObj, null, 4)}
       font-style: normal !important;
       line-height: 1.35;
       color: #E6C484;
-    }
-
-    .btn-contact-pill {
-      position: relative;
-      overflow: hidden;
-      font-family: "Montserrat", sans-serif !important;
-      font-size: 14px !important;
-      font-weight: 400 !important;
-      line-height: 1.2 !important;
-      padding: 13px 22px !important;
-      border: 1px solid rgba(230, 196, 132, 0.55) !important;
-      border-radius: 9999px !important;
-      background-color: #3A2115 !important;
-      color: #E6C484 !important;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-decoration: none;
-      transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .btn-contact-pill:hover {
-      border-color: #E6C484 !important;
-      background-color: #4C291C !important;
-      color: #F8EFE8 !important;
     }
 
     .btn-uniform {
@@ -644,6 +680,27 @@ ${JSON.stringify(schemaObj, null, 4)}
       border-color: #E6C484 !important;
     }
 
+    .btn-contact-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 20px !important;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(230, 196, 132, 0.65) !important;
+      background-color: #24120C !important;
+      color: #E6C484 !important;
+      font-weight: 500 !important;
+      text-decoration: none;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-contact-pill:hover {
+      background-color: #E6C484 !important;
+      color: #24120C !important;
+      border-color: #E6C484 !important;
+    }
+
     .service-cta-link {
       display: inline-flex;
       align-items: center;
@@ -670,7 +727,7 @@ ${JSON.stringify(schemaObj, null, 4)}
     .service-cta-link:hover,
     .service-cta-link:hover span,
     .service-cta-link:hover svg {
-      color: #F8EFE8 !important;
+      color: #C59D56 !important;
     }
 
     .service-cta-link:hover svg {
@@ -807,11 +864,11 @@ ${JSON.stringify(schemaObj, null, 4)}
 
     <header class="sticky top-0 z-40 border-b border-champagne/15 bg-espresso/75 backdrop-blur-xl">
       <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-        <a href="#" class="inline-flex items-center leading-none text-champagne hover:text-ivory transition shrink-0">
+        <a href="#" class="inline-flex items-center leading-none text-champagne hover:text-champagneDeep transition shrink-0">
           <span id="header-name" class="font-bold-force text-champagne">${escapeHtml(profile.fullName)}</span>
         </a>
 
-        <nav class="hidden lg:flex items-center gap-8 leading-none text-ivory/75">
+        <nav class="hidden lg:flex items-center gap-8 leading-none text-champagne/80">
           ${navLinksHtml}
         </nav>
 
@@ -827,15 +884,15 @@ ${JSON.stringify(schemaObj, null, 4)}
         <div class="lg:col-span-7 space-y-5">
           <div class="space-y-1">
             <h1 id="hero-name" class="text-champagne">${escapeHtml(profile.fullName)}</h1>
-            ${hasText(profile.headline) ? `<h2 class="text-champagne">${escapeHtml(profile.headline)}</h2>` : ''}
+            ${hasText(profile.headline) ? `<p class="text-champagne/90">${escapeHtml(profile.headline)}</p>` : ''}
           </div>
 
-          ${hasText(profile.bio) ? `<p id="hero-bio" class="text-ivory/80 leading-relaxed max-w-xl">${escapeHtml(profile.bio)}</p>` : ''}
+          ${hasText(profile.bio) ? `<p id="hero-bio" class="text-champagne/85 leading-relaxed max-w-xl">${escapeHtml(profile.bio)}</p>` : ''}
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#contact" class="btn-contact-pill">
               <span>Contact</span>
-              <i data-lucide="wifi" class="w-4 h-4 rotate-90"></i>
+              <i data-lucide="wifi" class="w-4 h-4 rotate-90 shrink-0"></i>
             </a>
             ${heroCvHtml}
           </div>
@@ -866,19 +923,20 @@ ${JSON.stringify(schemaObj, null, 4)}
 
     ${servicesHtml}
     ${projectsHtml}
-    ${savoirFaireHtml}
+    ${experiencesHtml}
     ${skillsHtml}
-    ${educationsCertsHtml}
+    ${educationsHtml}
+    ${certificationsHtml}
     ${blogHtml}
 
     <section id="contact" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div class="lg:col-span-5 space-y-5">
           <h2 class="text-champagne">Contact</h2>
-          <h3 class="text-champagne leading-tight">${escapeHtml(profile.fullName)}</h3>
+          <p class="text-champagne/90 leading-tight">${escapeHtml(profile.fullName)}</p>
           ${
             contactDetailsHtml
-              ? `<div class="space-y-3 text-ivory/80">${contactDetailsHtml}</div>`
+              ? `<div class="space-y-3 text-champagne/85">${contactDetailsHtml}</div>`
               : ''
           }
           ${contactSocialsHtml}
@@ -890,23 +948,23 @@ ${JSON.stringify(schemaObj, null, 4)}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-champagne/85 mb-1.5">Votre nom *</label>
-                <input id="contact-name" type="text" required placeholder="Nom ou organisation" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
+                <label class="block text-champagne/90 mb-1.5">Votre Nom *</label>
+                <input id="contact-name" type="text" required placeholder="Nom ou organisation" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-champagne placeholder-champagne/40 focus:border-champagne focus:outline-none">
               </div>
               <div>
-                <label class="block text-champagne/85 mb-1.5">Téléphone *</label>
-                <input id="contact-phone-input" type="text" required placeholder="+225..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
+                <label class="block text-champagne/90 mb-1.5">Téléphone *</label>
+                <input id="contact-phone-input" type="text" required placeholder="+225..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-champagne placeholder-champagne/40 focus:border-champagne focus:outline-none">
               </div>
             </div>
 
             <div>
-              <label class="block text-champagne/85 mb-1.5">Email</label>
-              <input id="contact-email-input" type="email" placeholder="email@domaine.com" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none">
+              <label class="block text-champagne/90 mb-1.5">Email</label>
+              <input id="contact-email-input" type="email" placeholder="email@domaine.com" class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-champagne placeholder-champagne/40 focus:border-champagne focus:outline-none">
             </div>
 
             <div>
-              <label class="block text-champagne/85 mb-1.5">Message *</label>
-              <textarea id="contact-message" rows="4" required placeholder="Précisez votre demande..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-ivory placeholder-ivory/35 focus:border-champagne focus:outline-none"></textarea>
+              <label class="block text-champagne/90 mb-1.5">Message *</label>
+              <textarea id="contact-message" rows="4" required placeholder="Précisez votre demande..." class="w-full px-4 py-2.5 rounded-xl bg-velvet/80 border border-champagne/20 text-champagne placeholder-champagne/40 focus:border-champagne focus:outline-none"></textarea>
             </div>
 
             <button type="submit" class="btn-uniform">
@@ -917,9 +975,9 @@ ${JSON.stringify(schemaObj, null, 4)}
       </div>
     </section>
 
-    <footer class="py-8 px-5 sm:px-8 border-t border-champagne/15 text-ivory/55">
+    <footer class="py-8 px-5 sm:px-8 border-t border-champagne/15 text-champagne/70">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p>© <span id="current-year"></span> <span id="footer-name" class="text-champagne/85">${escapeHtml(profile.fullName)}</span></p>
+        <p>© <span id="current-year"></span> <span id="footer-name" class="text-champagne">${escapeHtml(profile.fullName)}</span></p>
       </div>
     </footer>
   </div>
@@ -927,7 +985,7 @@ ${JSON.stringify(schemaObj, null, 4)}
   ${floatingWhatsappHtml}
 
   <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="px-5 py-3.5 rounded-2xl bg-velvet/95 border border-champagne/45 text-ivory shadow-2xl flex items-center gap-3 max-w-sm backdrop-blur-md">
+    <div class="px-5 py-3.5 rounded-2xl bg-velvet/95 border border-champagne/45 text-champagne shadow-2xl flex items-center gap-3 max-w-sm backdrop-blur-md">
       <span class="w-2.5 h-2.5 rounded-full bg-champagne shrink-0 shadow-[0_0_10px_#E6C484]"></span>
       <p id="toast-text"></p>
     </div>
@@ -978,7 +1036,7 @@ ${JSON.stringify(schemaObj, null, 4)}
       stage.innerHTML = \`
         <div class="lg:col-span-5 space-y-4">
           \${leadTitle ? \`<h3 class="text-champagne">\${leadTitle}</h3>\` : ''}
-          \${leadDesc ? \`<p class="text-ivory/85 leading-relaxed">\${leadDesc}</p>\` : ''}
+          \${leadDesc ? \`<p class="text-champagne/85 leading-relaxed">\${leadDesc}</p>\` : ''}
           \${
             total > 1
               ? \`<div class="pt-2">
@@ -999,7 +1057,7 @@ ${JSON.stringify(schemaObj, null, 4)}
             }
             <div class="space-y-2 pt-3">
               \${leadTitle ? \`<h3 class="text-champagne truncate">\${leadTitle}</h3>\` : ''}
-              \${leadDesc ? \`<p class="text-ivory/75 line-clamp-2">\${leadDesc}</p>\` : ''}
+              \${leadDesc ? \`<p class="text-champagne/80 line-clamp-2">\${leadDesc}</p>\` : ''}
             </div>
           </div>
 
@@ -1176,11 +1234,24 @@ ${JSON.stringify(schemaObj, null, 4)}
 </html>`;
 }
 
+function isLlmsTxtRequest(req) {
+  const url = String(req?.url || req?.originalUrl || '');
+  return url === '/llms.txt' || url.endsWith('/llms.txt') || req?.query?.llms === '1';
+}
+
 export default async function handler(req, res) {
   const pk = process.env.IVOIRE_PRO_PK || DEFAULT_PK;
   const siteData = await loadIvoireSiteData(pk);
-  const html = renderGabaritHtml(siteData);
 
+  if (isLlmsTxtRequest(req)) {
+    const llms = renderLlmsTxt(siteData);
+    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.status(200).send(llms);
+    return;
+  }
+
+  const html = renderGabaritHtml(siteData);
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.status(200).send(html);
