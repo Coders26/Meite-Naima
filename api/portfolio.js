@@ -338,12 +338,10 @@ function renderGabaritHtml(site) {
 
   const skillsHtml = showSkills
     ? `
-    <section id="competences" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
+    <section id="competences" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-8">
-        <div class="max-w-2xl space-y-2">
-          <h2 class="text-champagne">Compétences</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <h2 class="text-champagne">Compétences</h2>
+        <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
           ${skills
             .map((skill, idx) => {
               const sName =
@@ -356,14 +354,17 @@ function renderGabaritHtml(site) {
                   : String(idx + 1).padStart(2, '0');
               if (!hasText(sName)) return '';
               return `
-          <div class="rounded-2xl border border-champagne/20 bg-velvet/70 px-4 py-3 flex items-center justify-between gap-3">
-            <span class="text-ivory">${sName}</span>
-            <span class="text-champagne shrink-0">${sLevel}</span>
-          </div>`;
+          <li class="py-4 flex items-center justify-between gap-4">
+            <span class="flex items-center gap-3.5 text-ivory">
+              <span class="w-2.5 h-2.5 rounded-full gold-metallic-surface shrink-0"></span>
+              <span>${sName}</span>
+            </span>
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-champagne/35 text-champagne shrink-0">${sLevel}</span>
+          </li>`;
             })
             .filter(Boolean)
             .join('')}
-        </div>
+        </ul>
       </div>
     </section>`
     : '';
@@ -372,54 +373,60 @@ function renderGabaritHtml(site) {
     showEducations || showCertifications
       ? `
     <section id="parcours-complementaire" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
         ${
           showEducations
             ? `
-        <div class="space-y-4">
-          <p class="tracking-[0.2em] text-champagne">Formations</p>
-          <div class="space-y-3">
+        <div class="space-y-5">
+          <h2 class="text-champagne">Formations</h2>
+          <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
             ${educations
               .map((edu) => {
                 const title = escapeHtml(edu?.degree || edu?.title || edu?.name || '');
                 const school = escapeHtml(edu?.school || edu?.institution || '');
                 const period = escapeHtml(edu?.period || edu?.year || '');
                 return `
-            <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
-                ${hasText(period) ? `<span class="text-champagne shrink-0">${period}</span>` : ''}
+            <li class="py-4 flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span class="mt-1.5 w-2.5 h-2.5 rounded-full border border-champagne/60 bg-champagne/20 shrink-0"></span>
+                <div class="space-y-0.5">
+                  ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
+                  ${hasText(school) ? `<p class="text-ivory/75">${school}</p>` : ''}
+                </div>
               </div>
-              ${hasText(school) ? `<p class="text-ivory/75">${school}</p>` : ''}
-            </div>`;
+              ${hasText(period) ? `<span class="text-champagne shrink-0">${period}</span>` : ''}
+            </li>`;
               })
               .join('')}
-          </div>
+          </ul>
         </div>`
             : ''
         }
         ${
           showCertifications
             ? `
-        <div class="space-y-4">
-          <p class="tracking-[0.2em] text-champagne">Certifications</p>
-          <div class="space-y-3">
+        <div class="space-y-5">
+          <h2 class="text-champagne">Certifications</h2>
+          <ul class="divide-y divide-champagne/15 border-y border-champagne/15">
             ${certifications
               .map((cert) => {
                 const title = escapeHtml(cert?.name || cert?.title || '');
                 const issuer = escapeHtml(cert?.issuer || cert?.organization || '');
                 const date = escapeHtml(cert?.date || cert?.year || '');
                 return `
-            <div class="rounded-2xl border border-champagne/20 bg-velvet/70 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
-                ${hasText(date) ? `<span class="text-champagne shrink-0">${date}</span>` : ''}
+            <li class="py-4 flex items-start justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <span class="mt-1.5 w-2.5 h-2.5 rounded-full gold-metallic-surface shrink-0"></span>
+                <div class="space-y-0.5">
+                  ${hasText(title) ? `<h3 class="text-ivory">${title}</h3>` : ''}
+                  ${hasText(issuer) ? `<p class="text-ivory/75">${issuer}</p>` : ''}
+                </div>
               </div>
-              ${hasText(issuer) ? `<p class="text-ivory/75">${issuer}</p>` : ''}
-            </div>`;
+              ${hasText(date) ? `<span class="text-champagne shrink-0">${date}</span>` : ''}
+            </li>`;
               })
               .join('')}
-          </div>
+          </ul>
         </div>`
             : ''
         }
@@ -939,10 +946,10 @@ ${JSON.stringify(schemaObj, null, 4)}
     </section>
 
     ${experiencesHtml}
-    ${servicesHtml}
-    ${projectsHtml}
     ${skillsHtml}
     ${educationsCertsHtml}
+    ${servicesHtml}
+    ${projectsHtml}
     ${blogHtml}
 
     <section id="contact" class="py-16 sm:py-20 px-5 sm:px-8 border-t border-champagne/15">
