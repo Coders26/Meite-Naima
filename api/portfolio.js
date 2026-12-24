@@ -194,28 +194,64 @@ function renderGabaritHtml(site) {
     </section>`
     : '';
 
+  const leadPost = posts[0] || {};
+  const leadTitle = escapeHtml(leadPost.title || '');
+  const leadExcerpt = escapeHtml(leadPost.excerpt || leadPost.summary || '');
+  const leadImg = escapeHtml(leadPost.featured_image_thumb || leadPost.featured_image || '');
+  const leadDate = escapeHtml(leadPost.published_at || leadPost.created_at || '');
+  const leadUrl = escapeHtml(leadPost.url || '#contact');
+  const nextPosts = posts.slice(1);
+
   const blogHtml = showPosts
     ? `
     <section id="blog" class="py-16 sm:py-24 px-5 sm:px-8 border-t border-champagne/15">
       <div class="max-w-6xl mx-auto space-y-10">
         <div class="max-w-2xl space-y-2">
-          <p class="uppercase tracking-[0.22em] text-champagne">Chroniques &amp; Notes Éditoriales</p>
           <h2 class="text-ivory">Blog</h2>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          ${posts
-            .map((post) => {
-              const bTitle = escapeHtml(post.title || '');
-              const bExcerpt = escapeHtml(post.excerpt || post.summary || '');
-              const bImg = escapeHtml(post.featured_image_thumb || post.featured_image || '');
-              return `
-          <article class="cat-panel rounded-3xl p-6 space-y-4">
-            ${hasText(bImg) ? `<div class="aspect-[4/3] rounded-2xl overflow-hidden border border-champagne/25 bg-velvet"><img src="${bImg}" alt="${bTitle}" class="w-full h-full object-cover"></div>` : ''}
-            ${hasText(bTitle) ? `<h3 class="text-ivory leading-snug">${bTitle}</h3>` : ''}
-            ${hasText(bExcerpt) ? `<p class="text-ivory/80 leading-relaxed">${bExcerpt}</p>` : ''}
-          </article>`;
-            })
-            .join('')}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <article class="lg:col-span-8 cat-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            ${
+              hasText(leadImg)
+                ? `<div class="md:col-span-5 aspect-[4/5] rounded-2xl overflow-hidden border border-champagne/25 bg-velvet"><img src="${leadImg}" alt="${leadTitle}" class="w-full h-full object-cover"></div>`
+                : ''
+            }
+            <div class="${hasText(leadImg) ? 'md:col-span-7' : 'md:col-span-12'} space-y-4">
+              ${hasText(leadTitle) ? `<h3 class="text-ivory leading-snug">${leadTitle}</h3>` : ''}
+              ${hasText(leadExcerpt) ? `<p class="text-ivory/80 leading-relaxed">${leadExcerpt}</p>` : ''}
+              <div class="pt-2">
+                <a href="${leadUrl}" class="btn-uniform">
+                  <span>Lire l'article</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+          <div class="lg:col-span-4 space-y-4">
+            <p class="uppercase tracking-[0.2em] text-champagne">Articles suivants</p>
+            <div class="space-y-3">
+              ${nextPosts
+                .map((post, idx) => {
+                  const bTitle = escapeHtml(post.title || '');
+                  const bDate = escapeHtml(post.published_at || post.created_at || post.excerpt || post.summary || '');
+                  const bImg = escapeHtml(post.featured_image_thumb || post.featured_image || '');
+                  const bUrl = escapeHtml(post.url || '#blog');
+                  return `
+              <a href="${bUrl}" class="cat-panel rounded-2xl p-3.5 flex items-center gap-4 ${idx === 0 ? 'border-champagne/70' : ''}">
+                ${
+                  hasText(bImg)
+                    ? `<div class="w-16 h-16 rounded-xl overflow-hidden border border-champagne/25 bg-velvet shrink-0"><img src="${bImg}" alt="${bTitle}" class="w-full h-full object-cover"></div>`
+                    : ''
+                }
+                <div class="min-w-0 space-y-1">
+                  ${hasText(bTitle) ? `<h3 class="text-ivory leading-snug truncate">${bTitle}</h3>` : ''}
+                  ${hasText(bDate) ? `<p class="text-ivory/65 truncate">${bDate}</p>` : ''}
+                </div>
+              </a>`;
+                })
+                .join('')}
+            </div>
+          </div>
         </div>
       </div>
     </section>`
